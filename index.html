@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAMARITAN - Algo Trading Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dark-mode">
+
+  <!-- SECURITY LOCK SCREEN -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="card lock-card">
+      <div class="logo-box">
+        <img src="images/Samaritan-logo.png" alt="Samaritan Logo" class="lock-logo-img">
+      </div>   
+      <p class="brand-sub">RESTRICTED PRIVATE ACCESS TERMINAL</p>
+      <p class="lock-desc">Enter your passkey to access the Samaritan terminal.</p>
+ 
+      <div class="form-group">
+        <input type="password" id="passcodeInput"
+          placeholder="Enter Access Code..."
+          class="input-field text-center" autocomplete="off">
+      </div>
+
+      <button type="button" id="unlockBtn"
+        onclick="unlockTerminal()" class="btn btn-primary w-full">
+        UNLOCK DASHBOARD
+      </button>
+
+      <div id="errorMessage" class="error-msg hidden">
+        Invalid Passkey. Access Denied.
+      </div>
+
+      <div class="footer-tag">SAMARITAN SECURITY v2.0</div>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD -->
+  <div id="mainDashboard" class="main-dashboard hidden">
+
+    <!-- PERMANENT V18 LEFT SIDEBAR DOCK (Stays fixed on the left side) -->
+    <aside id="navDropdown" class="nav-sidebar">
+      <button class="nav-link" onclick="handleNav('HOME')" title="Home">🏠</button>
+      <button class="nav-link" onclick="handleNav('GRAPH')" title="Graph">📈</button>
+      <button class="nav-link" onclick="handleNav('CALENDAR')" title="Calendar">📅</button>
+      <button class="nav-link" onclick="handleNav('JOURNAL')" title="Journal">📓</button>
+      <button class="nav-link" onclick="handleNav('DASHBOARD')" title="Dashboard">⚡</button>
+      <button class="nav-link" onclick="handleNav('ABOUT')" title="About">ℹ️</button>
+      <button class="nav-link" onclick="handleNav('EVENTS')" title="Trading Events (NFP, CPI, PPI, FOMC)">📊</button>
+    </aside>
+    <header class="header">
+      <div class="header-left">
+        <svg id="samaritanLogo"
+             class="logo-img"
+             xmlns="http://www.w3.org/2000/svg"
+             xmlns:xlink="http://www.w3.org/1999/xlink"
+             viewBox="0 0 1000 360"
+             role="img"
+             aria-label="Samaritan Services Logo">
+          <defs>
+            <linearGradient id="handGradient"
+              x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#13B9F2"/>
+              <stop offset="50%" stop-color="#36E1A0"/>
+              <stop offset="100%" stop-color="#12A9DF"/>
+            </linearGradient>
+
+            <linearGradient id="sGradient"
+              x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#65F0C0"/>
+              <stop offset="100%" stop-color="#15B8E5"/>
+            </linearGradient>
+          </defs>
+
+          <!-- LEFT: SAMARITAN SYMBOL -->
+          <g transform="translate(26 74) scale(0.48)">
+            <g fill="url(#handGradient)"
+               stroke="#123E35"
+               stroke-width="2"
+               stroke-linejoin="round">
+              <g id="hand">
+                <path d="
+                  M270 85
+                  C245 77 220 65 195 55
+                  C173 47 157 37 149 22
+                  C143 11 142 1 144 -10
+                  C166 5 192 15 218 19
+                  C246 23 270 37 291 53
+                  L321 76
+                  C328 82 323 90 316 86
+                  L282 65
+                  C267 57 254 54 242 56
+                  L284 80
+                  C292 85 287 93 280 89
+                  L244 70
+                  C235 66 226 69 219 74
+                  L260 98
+                  C268 103 262 111 254 105
+                  L221 86
+                  C208 79 197 80 185 87
+                  C210 98 239 112 264 122
+                  Z"/>
+
+                <path d="M242 62 Q266 66 284 84"
+                  fill="none" stroke="#104D3D"
+                  stroke-width="5" stroke-linecap="round"/>
+
+                <path d="M221 75 Q243 83 260 102"
+                  fill="none" stroke="#104D3D"
+                  stroke-width="5" stroke-linecap="round"/>
+              </g>
+
+              <use xlink:href="#hand" transform="rotate(60 300 220)"/>
+              <use xlink:href="#hand" transform="rotate(120 300 220)"/>
+              <use xlink:href="#hand" transform="rotate(180 300 220)"/>
+              <use xlink:href="#hand" transform="rotate(240 300 220)"/>
+              <use xlink:href="#hand" transform="rotate(300 300 220)"/>
+            </g>
+
+            <!-- Centre S -->
+            <text x="300" y="240"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              font-family="Arial, sans-serif"
+              font-size="112"
+              font-weight="bold"
+              fill="url(#sGradient)">S</text>
+          </g>
+
+          <!-- RIGHT: BRAND NAME -->
+          <text x="355" y="172"
+            font-family="Arial, sans-serif"
+            font-size="91"
+            font-weight="900"
+            letter-spacing="2"
+            fill="#073B9A">SAMARITAN</text>
+
+          <!-- RIGHT: SUBTITLE -->
+          <text x="360" y="235"
+            class="logo-services-text"
+            font-family="Arial, sans-serif"
+            font-size="39"
+            font-weight="400"
+            letter-spacing="15">SERVICES</text>
+        </svg>
+      </div>
+
+      <div class="header-right">
+        <button type="button" id="themeBtn"
+          onclick="toggleTheme()" class="btn btn-icon">
+          🌙
+        </button>
+        <!-- MENU BUTTON (= / X) AFTER LIGHT/DARK MODE SIGN -->
+        <button type="button" id="menuBtn"
+          onclick="toggleMenu()" class="btn btn-icon menu-btn">=</button>
+      </div>
+    </header>
+
+    <!-- GREETING TYPING MESSAGE (LEFT) & LIVE +2 GMT DATE / TIME / SESSION (RIGHT) -->
+    <div class="header-meta-bar">
+      <div class="greeting-typing-wrap">
+        <span id="typingGreeting" class="typing-greeting-text"></span>
+        <span class="typing-cursor" aria-hidden="true">|</span>
+      </div>
+      <div class="live-meta-right">
+        <span id="liveDateDisplay" class="live-date-text">Sunday, 22 November 2026</span>
+        <span id="liveSessionClock" class="live-session-clock">00:00:00 +2 GMT • SESSION</span>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+
+      <!-- BLANK / NEW PAGE VIEW (= MENU) -->
+      <div id="viewBlank" class="card workspace-card hidden">
+        <div class="blank-workspace-content kestrel-launcher">
+          <!-- STEP 1: KESTREL ALGO LAUNCH BUTTON -->
+          <button type="button" id="kestrelAlgoBtn" onclick="openKestrelLock()" class="btn btn-primary kestrel-launch-btn">
+            🦅 KESTREL ALGO
+          </button>
+
+          <!-- SM-ALGO LAUNCH BUTTON -->
+          <a
+            href="https://preview--samaritan-trader-0c0e0b31.base44.app"
+            id="smAlgoLinkBtn"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary kestrel-launch-btn sm-algo-launch-btn"
+          >
+            ⚡ SM-ALGO
+          </a>
+
+          <!-- STEP 2: KESTREL ALGO LOCK BOX -->
+          <div id="kestrelLockBox" class="kestrel-lock-box hidden">
+            <div class="kestrel-lock-header">
+              <h3 class="text-blue-always">KESTREL ALGO</h3>
+              <button type="button" id="kestrelLockCloseBtn" onclick="closeKestrelLock()" class="kestrel-close-btn" title="Close">✕</button>
+            </div>
+            <p class="kestrel-lock-sub">Enter unlock code to access Kestrel Algo</p>
+
+            <div class="form-group">
+              <input type="password" id="kestrelCodeInput"
+                placeholder="Enter Code..."
+                class="input-field text-center kestrel-code-input"
+                autocomplete="off">
+            </div>
+
+            <button type="button" id="kestrelUnlockBtn" onclick="unlockKestrelAlgo()" class="btn btn-primary w-full mt-10">
+              UNLOCK KESTREL ALGO
+            </button>
+
+            <div id="kestrelErrorMsg" class="error-msg hidden">
+              Invalid Kestrel Algo Code. Try again.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: FULL CLEAN UNLOCKED KESTREL ALGO PAGE -->
+      <section id="viewKestrel" class="card workspace-card kestrel-full-page hidden">
+        <div id="kestrelUnlockedPanel" class="kestrel-unlocked-panel">
+          <div class="kestrel-top-bar">
+            <span class="kestrel-pill-badge">KESTREL CORE</span>
+            <button type="button" id="kestrelUnlockedCloseBtn" onclick="closeKestrelUnlocked()" class="kestrel-close-btn" title="Close">✕</button>
+          </div>
+
+          <div class="kestrel-face-wrap">
+            <img
+              src="images/Kestrel-photo.jpg"
+              alt="Kestrel Robot"
+              class="kestrel-robot-photo"
+              onerror="this.style.display='none'; document.getElementById('kestrelPhotoError').style.display='block';"
+            >
+            <p id="kestrelPhotoError" class="photo-error" style="display: none; color: #ff5252; text-align: center;">
+              Kestrel Robot image not found. Check Kestrel-photo.jpg in the images folder.
+            </p>
+          </div>
+
+          <h2 class="kestrel-hero-title">KESTREL ALGO</h2>
+
+          <div class="kestrel-status-row">
+            <span><i class="kestrel-dot"></i> SYSTEM: ACTIVE</span>
+            <span>ALGO: CONNECTED <i class="kestrel-dot"></i></span>
+          </div>
+
+          <div id="kestrelConsoleBox" class="kestrel-console-box">
+            Kestrel Algo terminal is active and ready.
+          </div>
+
+          <button type="button" class="kestrel-scanner-cta" onclick="openScanner()">
+            START SCANNER
+          </button>
+        </div>
+      </section>
+
+      <!-- HOME -->
+      <div id="viewHome" class="card workspace-card">
+        <div class="promo-container">
+          <div class="hero-center-content">
+            <h1 class="hero-heading">BE MASTER OF YOUR EMOTIONS BY</h1>
+            <div class="rotating-box">
+              <span id="rotatingText"
+                class="text-blue-always hero-rotating fade-in">
+                Stay small enough.
+              </span>
+            </div>
+            <p class="consistency-text">
+              Because Consistency Comes From Structure, not luck.
+            </p>
+
+            <!-- FOUNDER PORTRAIT -->
+            <div class="founder-card" style="background: transparent; box-shadow: none; border: none; padding: 0;">
+              <img
+                src="images/my-photo.jpg"
+                alt="Samaritan Founder"
+                class="founder-photo"
+                style="display: block; margin: 0 auto; max-width: 100%; height: auto; background: transparent;"
+                onerror="this.style.display='none'; document.getElementById('photoError').style.display='block';"
+              >
+              <p id="photoError" class="photo-error" style="display: none; color: #ff5252; text-align: center;">
+                Portrait not found. Save your photo as my-photo.jpg in the images folder.
+              </p>
+              <h3 class="founder-title">FOUNDER</h3>
+              <p class="founder-subtitle">THATEGO~WILLIAM-KOLA</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABOUT -->
+      <section id="viewAbout"
+        class="card workspace-card hidden info-card">
+        <h2 class="text-blue-always section-title">
+          About Samaritan Robot Strategy
+        </h2>
+        <p class="text-theme-adaptive info-desc">
+          The Samaritan Robot executes trades autonomously by analyzing
+          markets across 4 precise timeframes using professional price
+          action and structure mapping:
+        </p>
+        <ul class="strategy-list text-theme-adaptive">
+          <li><strong>1. Higher Time Frame:</strong> Trend mapping.</li>
+          <li><strong>2. 1-Hour Time Frame:</strong> Uses line charts and trend lines to mark key zones and major structural support/resistance levels.</li>
+          <li><strong>3. 30-Minute Time Frame:</strong> Narrows down price action to discover optimal trade setups.</li>
+          <li><strong>4. 15-Minute or 5-Minute Time Frame:</strong> Pinpoints entry triggers with risk parameters.</li>
+        </ul>
+      </section>
+
+      <!-- TRADING EVENTS (NFP, CPI, PPI, FOMC ONLY) -->
+      <section id="viewEvents"
+        class="card workspace-card hidden info-card events-view">
+        <div class="events-header-row">
+          <div>
+            <h2 class="text-blue-always section-title">
+              High-Impact Trading Events
+            </h2>
+            <p class="text-theme-adaptive info-desc events-sub-desc">
+              Tracking <strong>NFP</strong>, <strong>CPI</strong>, <strong>PPI</strong>, and <strong>FOMC</strong> across every month of the year.
+            </p>
+          </div>
+
+          <!-- YEAR STEPPER (< 2026 >) -->
+          <div class="events-year-stepper" aria-label="Select Year">
+            <button type="button" id="eventPrevYearBtn" class="events-year-step-btn" title="Previous Year">&lt;</button>
+            <span id="eventYearDisplay" class="events-year-current">2026</span>
+            <button type="button" id="eventNextYearBtn" class="events-year-step-btn" title="Next Year">&gt;</button>
+          </div>
+        </div>
+
+        <!-- TWO SELECTION BLOCKS: EVENT STATUS + COUNTRY / UTC CODE -->
+        <div class="events-selectors-grid">
+          <div class="events-selector-block">
+            <label for="eventStatusSelect" class="events-selector-label">Event Status</label>
+            <select id="eventStatusSelect" class="input-field select-field events-select">
+              <option value="UPCOMING">Upcoming events</option>
+              <option value="CURRENT">Current event</option>
+              <option value="PREVIOUS">Previous event</option>
+            </select>
+          </div>
+
+          <div class="events-selector-block">
+            <label for="eventCountrySelect" class="events-selector-label">Country &amp; UTC Code</label>
+            <select id="eventCountrySelect" class="input-field select-field events-select">
+              <option value="+2|South Africa" selected>+2 UTC South Africa</option>
+              <option value="-5|United States (ET)">-5 UTC United States (ET)</option>
+              <option value="0|United Kingdom (GMT)">+0 UTC United Kingdom (GMT)</option>
+              <option value="+1|Germany / Eurozone (CET)">+1 UTC Germany / Eurozone (CET)</option>
+              <option value="+3|Kenya / East Africa">+3 UTC Kenya / East Africa</option>
+              <option value="+4|United Arab Emirates">+4 UTC United Arab Emirates</option>
+              <option value="+5.5|India">+5:30 UTC India</option>
+              <option value="+8|Singapore / China">+8 UTC Singapore / China</option>
+              <option value="+9|Japan">+9 UTC Japan</option>
+              <option value="+10|Australia (Sydney)">+10 UTC Australia (Sydney)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- LIVE COUNTRY DAY, DATE (MONTH & YEAR), AND TIME BANNER -->
+        <div id="eventCountryLiveBanner" class="events-country-banner">
+          <span id="eventCountryNameBadge" class="events-country-badge">+2 UTC South Africa</span>
+          <span id="eventCountryLiveClock" class="events-country-clock">Loading live time...</span>
+        </div>
+
+        <div class="events-filter-bar">
+          <button type="button" class="events-filter-chip active" data-event-filter="ALL">ALL</button>
+          <button type="button" class="events-filter-chip" data-event-filter="NFP">NFP</button>
+          <button type="button" class="events-filter-chip" data-event-filter="CPI">CPI</button>
+          <button type="button" class="events-filter-chip" data-event-filter="PPI">PPI</button>
+          <button type="button" class="events-filter-chip" data-event-filter="FOMC">FOMC</button>
+        </div>
+
+        <div id="tradingEventsList" class="events-months-grid"></div>
+      </section>
+
+      <!-- GRAPH -->
+      <section id="viewGraph"
+        class="card workspace-card hidden info-card">
+        <h2 class="text-blue-always section-title">
+          Robot Trade Performance Graph
+        </h2>
+        <p class="text-theme-adaptive info-desc">
+          Tracking account growth percentage based on journal entries:
+        </p>
+        <div id="noChartMsg" class="text-theme-adaptive hidden">
+          No trades logged in the Journal yet.
+        </div>
+        <div class="chart-container" id="chartWrapper">
+          <canvas id="performanceChart"></canvas>
+        </div>
+      </section>
+
+      <!-- JOURNAL -->
+      <section id="viewJournal"
+        class="card workspace-card hidden info-card">
+        <h2 class="text-blue-always section-title">Trading Journal</h2>
+        <p class="text-theme-adaptive info-desc">
+          Upload your trade details below to update your graph and calendar.
+        </p>
+        <div class="journal-form-grid">
+          <div class="form-group">
+            <label class="text-theme-adaptive form-label">Trading Pair:</label>
+            <input type="text" id="tradePair" placeholder="e.g. XAUUSD" class="input-field">
+          </div>
+          <div class="form-group">
+            <label class="text-theme-adaptive form-label">Account Size:</label>
+            <input type="text" id="accountSize" placeholder="e.g. R100 or $2000" class="input-field">
+          </div>
+          <div class="form-group">
+            <label class="text-theme-adaptive form-label">Gain / Loss ($ or R):</label>
+            <input type="text" id="tradeGainLoss" placeholder="e.g. +1000 or -700" class="input-field">
+          </div>
+          <div class="form-group">
+            <label class="text-theme-adaptive form-label">Return Percentage (%):</label>
+            <input type="text" id="tradePercentage" placeholder="e.g. +10% or -17%" class="input-field">
+          </div>
+          <div class="form-group">
+            <label class="text-theme-adaptive form-label">Date:</label>
+            <input type="text" id="tradeDate" placeholder="e.g. 4 September 2026" class="input-field">
+          </div>
+          <div class="form-group">
+            <label class="text-theme-adaptive form-label">Session:</label>
+            <select id="tradeSession" class="input-field select-field">
+              <option value="Asian">Asian</option>
+              <option value="London">London</option>
+              <option value="New York">New York</option>
+            </select>
+          </div>
+          <div class="form-group journal-span-full">
+            <label class="text-theme-adaptive form-label">Outcome:</label>
+            <select id="tradeOutcome" class="input-field select-field">
+              <option value="WIN">Win</option>
+              <option value="LOSE">Lose</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" id="addJournalBtn" class="btn btn-primary w-full">
+          UPLOAD TRADE RESULT
+        </button>
+        <div class="journal-history-container">
+          <h3 class="text-theme-adaptive history-title">Recorded Trades History</h3>
+          <div id="journalList" class="journal-list"></div>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section id="viewCalendar"
+        class="card workspace-card hidden info-card">
+        <div class="calendar-header-bar">
+          <button type="button" id="prevMonthBtn" class="cal-nav-arrow">&lt;</button>
+          <h2 class="text-blue-always section-title" id="calMonthTitle">November 2026</h2>
+          <button type="button" id="nextMonthBtn" class="cal-nav-arrow">&gt;</button>
+        </div>
+        <p class="text-theme-adaptive info-desc">
+          Green indicates profitable trading days; red indicates losing days.
+        </p>
+        <div class="calendar-wrapper">
+          <div class="cal-weekdays">
+            <span>S</span><span>M</span><span>T</span>
+            <span>W</span><span>T</span><span>F</span><span>S</span>
+          </div>
+          <div id="calDaysGrid" class="cal-days-grid"></div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD (5-CONTAINER SUMMARY LAYOUT + SESSION RECTANGLE BLOCKS) -->
+      <section id="viewDashboard"
+        class="card workspace-card hidden info-card dash-metrics-view">
+        <div class="dash-five-grid">
+          <!-- 1. TOP LEFT: OVERALL LOSS AMOUNT -->
+          <div class="dash-box dash-box-loss">
+            <span class="dash-box-label">Overall Loss Amount</span>
+            <div id="overallLossAmount" class="dash-amount-val dash-val-loss">0.00</div>
+          </div>
+
+          <!-- 2. TOP RIGHT: OVERALL GAIN AMOUNT -->
+          <div class="dash-box dash-box-gain">
+            <span class="dash-box-label">Overall Gain Amount</span>
+            <div id="overallGainAmount" class="dash-amount-val dash-val-gain">0.00</div>
+          </div>
+
+          <!-- 3. MIDDLE LEFT (UNDER OVERALL LOSS): OVERALL LOSS % CIRCLE + SESSION LOSS RECTANGLES -->
+          <div class="dash-box dash-box-circle">
+            <span class="dash-box-label">Overall Loss %</span>
+            <div id="overallLossCircle" class="dash-circle dash-circle-loss" style="--pct: 0deg;">
+              <span id="overallLossPctText" class="dash-circle-text">0%</span>
+            </div>
+
+            <div class="session-rect-stack">
+              <div class="session-rect-card session-rect-loss">
+                <span class="session-rect-name">Asian Session</span>
+                <span id="asianLossPct" class="session-rect-val dash-val-loss">0%</span>
+              </div>
+              <div class="session-rect-card session-rect-loss">
+                <span class="session-rect-name">London Session</span>
+                <span id="londonLossPct" class="session-rect-val dash-val-loss">0%</span>
+              </div>
+              <div class="session-rect-card session-rect-loss">
+                <span class="session-rect-name">New York Session</span>
+                <span id="newYorkLossPct" class="session-rect-val dash-val-loss">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. MIDDLE RIGHT (UNDER OVERALL GAIN): OVERALL GAIN % CIRCLE + SESSION GAIN RECTANGLES -->
+          <div class="dash-box dash-box-circle">
+            <span class="dash-box-label">Overall Gain %</span>
+            <div id="overallGainCircle" class="dash-circle dash-circle-gain" style="--pct: 0deg;">
+              <span id="overallGainPctText" class="dash-circle-text">0%</span>
+            </div>
+
+            <div class="session-rect-stack">
+              <div class="session-rect-card session-rect-gain">
+                <span class="session-rect-name">Asian Session</span>
+                <span id="asianGainPct" class="session-rect-val dash-val-gain">0%</span>
+              </div>
+              <div class="session-rect-card session-rect-gain">
+                <span class="session-rect-name">London Session</span>
+                <span id="londonGainPct" class="session-rect-val dash-val-gain">0%</span>
+              </div>
+              <div class="session-rect-card session-rect-gain">
+                <span class="session-rect-name">New York Session</span>
+                <span id="newYorkGainPct" class="session-rect-val dash-val-gain">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. BOTTOM WIDE CONTAINER: RECORDED TRADES HISTORY FILES -->
+          <div class="dash-box dash-box-history">
+            <span class="dash-box-label">Recorded Trades History</span>
+            <div id="dashboardTradesHistory" class="dash-history-list"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="footer">
+      SAMARITAN ALGORITHMIC DASHBOARD &bull; TK & PARTNERS
+    </footer>
+
+  </div>
+
+  <!-- SM-ALGO SCANNER MODAL -->
+  <div id="smAlgoModal" class="lock-screen hidden scanner-overlay">
+    <div class="card scanner-card scanner-shell">
+      <div class="modal-close-row">
+        <button type="button" id="closeSmAlgoBtn" class="modal-close">✕</button>
+      </div>
+
+      <div class="scanner-box-frame">
+        <input
+          type="text"
+          id="selectedChartPair"
+          placeholder="Instrument (e.g. XAUUSD)"
+          class="input-field scanner-pair-input"
+          autocomplete="off"
+        >
+
+        <!-- SINGLE COMBINED UPLOAD BLOCK FOR 3 TRADING CHARTS -->
+        <label for="dualChartInput" class="scanner-single-dropzone">
+          <span class="scanner-upload-icon">☁️</span>
+          <span class="scanner-upload-title">Upload chart screenshots</span>
+          <span class="scanner-upload-sub">Select 3 charts — Chart 1 (H1 Line), Chart 2 (H1 Candle) &amp; Chart 3 (M15)</span>
+          <div class="scanner-two-slots">
+            <span class="scanner-slot-tag" id="h4FileName">Chart 1 (H1 Line): Not selected</span>
+            <span class="scanner-slot-tag" id="entryFileName">Chart 2 (H1 Candle): Not selected</span>
+            <span class="scanner-slot-tag" id="m15FileName">Chart 3 (M15): Not selected</span>
+          </div>
+          <input type="file" id="dualChartInput" accept="image/*" multiple class="hidden">
+        </label>
+
+        <div id="imagePreviewContainer" class="image-preview-container hidden">
+          <img id="h4ChartPreview" src="" alt="Chart 1 H1 Line Preview">
+          <img id="uploadedChartPreview" src="" alt="Chart 2 H1 Candle Preview">
+          <img id="m15ChartPreview" src="" alt="Chart 3 M15 Preview">
+        </div>
+
+        <div id="scanChatBox" class="scan-chat-box">
+          <div class="system-message">
+            [System]: Enter trading pair and select 3 chart screenshots (H1 Line, H1 Candle, M15).
+          </div>
+        </div>
+
+        <button type="button" id="executeScanBtn" class="scanner-scan-btn">
+          SCAN CHART
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
