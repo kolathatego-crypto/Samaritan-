@@ -1310,6 +1310,45 @@ function closeScanner() {
   }
 }
 
+function deleteSignalPreviews() {
+  const dualInput = document.getElementById("dualChartInput");
+  const chart1Label = document.getElementById("h4FileName");
+  const chart2Label = document.getElementById("entryFileName");
+  const chart3Label = document.getElementById("m15FileName");
+  const previewContainer = document.getElementById("imagePreviewContainer");
+  const chart1Img = document.getElementById("h4ChartPreview");
+  const chart2Img = document.getElementById("uploadedChartPreview");
+  const chart3Img = document.getElementById("m15ChartPreview");
+
+  selectedDualCharts = [];
+
+  if (dualInput) {
+    dualInput.value = "";
+  }
+
+  const slots = [
+    { el: chart1Label, prefix: "Chart 1 (H1 Line)" },
+    { el: chart2Label, prefix: "Chart 2 (H1 Candle)" },
+    { el: chart3Label, prefix: "Chart 3 (M15)" }
+  ];
+
+  slots.forEach(slot => {
+    if (!slot.el) return;
+    slot.el.textContent = `${slot.prefix}: Not selected`;
+    slot.el.style.color = "#64748b";
+  });
+
+  [chart1Img, chart2Img, chart3Img].forEach(imgEl => {
+    if (!imgEl) return;
+    imgEl.removeAttribute("src");
+    imgEl.classList.add("hidden");
+  });
+
+  if (previewContainer) {
+    previewContainer.classList.add("hidden");
+  }
+}
+
 function renderDualChartPreviews(files, chart1Label, chart2Label, chart3Label, previewContainer, chart1Img, chart2Img, chart3Img) {
   selectedDualCharts = files.slice(0, 3);
 
@@ -1328,7 +1367,11 @@ function renderDualChartPreviews(files, chart1Label, chart2Label, chart3Label, p
   });
 
   if (!selectedDualCharts.length) {
-    [chart1Img, chart2Img, chart3Img].forEach(img => img && img.removeAttribute("src"));
+    [chart1Img, chart2Img, chart3Img].forEach(img => {
+      if (!img) return;
+      img.removeAttribute("src");
+      img.classList.add("hidden");
+    });
     if (previewContainer) previewContainer.classList.add("hidden");
     return;
   }
@@ -1342,11 +1385,13 @@ function renderDualChartPreviews(files, chart1Label, chart2Label, chart3Label, p
     const file = selectedDualCharts[idx];
     if (!file) {
       imgEl.removeAttribute("src");
+      imgEl.classList.add("hidden");
       return;
     }
     const reader = new FileReader();
     reader.onload = function (event) {
       imgEl.src = event.target.result;
+      imgEl.classList.remove("hidden");
     };
     reader.readAsDataURL(file);
   });
@@ -1355,6 +1400,7 @@ function renderDualChartPreviews(files, chart1Label, chart2Label, chart3Label, p
 function initSmAlgoModal() {
   const closeBtn = document.getElementById("closeSmAlgoBtn");
   const scanBtn = document.getElementById("executeScanBtn");
+  const deletePreviewsBtn = document.getElementById("deletePreviewsBtn");
 
   const dualInput = document.getElementById("dualChartInput");
   const chart1Label = document.getElementById("h4FileName");
@@ -1368,6 +1414,14 @@ function initSmAlgoModal() {
 
   if (closeBtn) {
     closeBtn.addEventListener("click", closeScanner);
+  }
+
+  if (deletePreviewsBtn) {
+    deletePreviewsBtn.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      deleteSignalPreviews();
+    });
   }
 
   if (dualInput) {
@@ -2114,6 +2168,7 @@ window.handleNav = handleNav;
 window.openScanner = openScanner;
 window.closeScanner = closeScanner;
 window.deleteJournalEntry = deleteJournalEntry;
+window.deleteSignalPreviews = deleteSignalPreviews;
 
 /* ==========================================
    15. START APPLICATION
@@ -2174,5 +2229,6 @@ document.addEventListener("DOMContentLoaded", function() {
 
   console.log("SAMARITAN Dashboard initialized.");
 });
+
 
 
