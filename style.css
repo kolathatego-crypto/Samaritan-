@@ -1517,6 +1517,34 @@ body.light-mode .cal-day-cell {
   object-fit: contain;
   border-radius: 6px;
   border: 1px solid #2563eb;
+  background: #040812;
+}
+
+.scanner-preview-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.scanner-delete-preview-btn {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid #ef4444;
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.scanner-delete-preview-btn:hover {
+  background: rgba(239, 68, 68, 0.3);
+}
+
+.scanner-delete-preview-btn:active {
+  transform: scale(0.97);
 }
 
 .scan-chat-box {
@@ -2162,4 +2190,5 @@ body.light-mode .kestrel-tile-val {
 .scanner-scan-btn:active {
   transform: scale(0.98);
 }
+
 
