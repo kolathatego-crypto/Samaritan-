@@ -13,7 +13,7 @@
   <div id="lockScreen" class="lock-screen">
     <div class="card lock-card">
       <div class="logo-box">
-        <img src="Samaritan-logo.png" alt="Samaritan Logo" class="lock-logo-img">
+        <img src="images/Samaritan-logo.png" alt="Samaritan Logo" class="lock-logo-img">
       </div>   
       <p class="brand-sub">RESTRICTED PRIVATE ACCESS TERMINAL</p>
       <p class="lock-desc">Enter your passkey to access the Samaritan terminal.</p>
@@ -227,7 +227,7 @@
 
           <div class="kestrel-face-wrap">
             <img
-              src="Kestrel-photo.jpg"
+              src="images/Kestrel-photo.jpg"
               alt="Kestrel Robot"
               class="kestrel-robot-photo"
               onerror="this.style.display='none'; document.getElementById('kestrelPhotoError').style.display='block';"
@@ -272,7 +272,7 @@
             <!-- FOUNDER PORTRAIT -->
             <div class="founder-card" style="background: transparent; box-shadow: none; border: none; padding: 0;">
               <img
-                src="my-photo.jpg"
+                src="images/my-photo.jpg"
                 alt="Samaritan Founder"
                 class="founder-photo"
                 style="display: block; margin: 0 auto; max-width: 100%; height: auto; background: transparent;"
@@ -571,9 +571,14 @@
         </label>
 
         <div id="imagePreviewContainer" class="image-preview-container hidden">
-          <img id="h4ChartPreview" src="" alt="Chart 1 H1 Line Preview">
-          <img id="uploadedChartPreview" src="" alt="Chart 2 H1 Candle Preview">
-          <img id="m15ChartPreview" src="" alt="Chart 3 M15 Preview">
+          <img id="h4ChartPreview" src="" alt="Chart 1 H1 Line Preview" class="hidden">
+          <img id="uploadedChartPreview" src="" alt="Chart 2 H1 Candle Preview" class="hidden">
+          <img id="m15ChartPreview" src="" alt="Chart 3 M15 Preview" class="hidden">
+          <div class="scanner-preview-actions">
+            <button type="button" id="deletePreviewsBtn" class="scanner-delete-preview-btn">
+              🗑️ DELETE PREVIEWS
+            </button>
+          </div>
         </div>
 
         <div id="scanChatBox" class="scan-chat-box">
@@ -592,3 +597,4 @@
   <script type="module" src="script.js"></script>
 </body>
 </html>
+
